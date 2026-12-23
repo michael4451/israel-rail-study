@@ -1,0 +1,16 @@
+// Draws the side pictures in images/ and the app icons from the 3D models. Run after changing js/models.js or js/paint.js:
+//   node tools/serve.js     (in one window)
+//   node tools/render-images.js ["path to Chrome"]
+const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),root=path.resolve(__dirname,'..'),port=9477,dir=fs.mkdtempSync(path.join(os.tmpdir(),'rail-')),sl=ms=>new Promise(r=>setTimeout(r,ms));
+const chrome=process.argv[2]||'C:/Program Files/Google/Chrome/Application/chrome.exe',p=spawn(chrome,['--headless=new','--remote-debugging-port='+port,'--user-data-dir='+dir,'--no-first-run','--use-angle=d3d11','--ignore-gpu-blocklist','about:blank'],{stdio:'ignore'});
+const PAGE=`(()=>{window.shoot=(id,pxm,o={})=>{const t=byId(id),M=buildModel(t),c=document.createElement('canvas'),len=M.len,Hm=5.75,w=o.icon||Math.round(len*pxm),h=o.icon||Math.round(Hm*pxm);c.style.cssText='position:fixed;left:0;top:0;width:'+w+'px;height:'+h+'px';document.body.append(c);
+  const V=new GLV(c),S={spin:0,cut:0,pull:0,panto:1,turn:0,doors:0};V.show=n=>!n.track&&!n.noWhole;V.place=n=>{const m=M4.mul(n.base,M4.move(...n.at));return n.move?M4.mul(m,n.move(S)):m;};V.look=n=>({alpha:n.glass?.8:1});V.load(M.nodes,0);
+  if(o.icon){V.cam={t:o.t,yaw:o.yaw,pitch:o.pitch,d:o.d};}else{V.fov=.5;V.cam={t:[0,Hm/2-.06,len/2],yaw:-90,pitch:0,d:Hm/2/Math.tan(.5*Math.PI/180)};}
+  Object.defineProperty(window,'devicePixelRatio',{value:1,configurable:true});V.render();const k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d');if(o.icon){const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#5f9fd2');q.addColorStop(1,'#f0e4c8');g.fillStyle=q;g.fillRect(0,0,w,h);}g.drawImage(c,0,0);const u=k.toDataURL(o.icon?'image/png':'image/webp',.88);V.destroy();c.remove();return {u,len,w,h};};return 1;})()`;
+(async()=>{let t;for(let i=0;i<60&&!t;i++){await sl(200);try{t=(await(await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x=>x.type==='page');}catch{}}
+  const w=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>w.onopen=r);let n=0;const q={};w.onmessage=m=>{m=JSON.parse(m.data);if(m.id)q[m.id](m.result||m);};const c=(method,params={})=>new Promise(r=>{q[++n]=r;w.send(JSON.stringify({id:n,method,params}));});
+  const ev=async e=>{const r=await c('Runtime.evaluate',{expression:e,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description);return r.result.value;};
+  await c('Emulation.setDeviceMetricsOverride',{width:4300,height:900,deviceScaleFactor:1,mobile:false});await c('Page.navigate',{url:'http://localhost:8124/study/#/practice'});await sl(1200);await ev(PAGE);
+  for(const id of await ev('TRAINS.map(t=>t.id)')){const r=await ev(`shoot('${id}',isLoco('${id}')?60:40)`),f=path.join(root,'images',id+'.webp');fs.writeFileSync(f,Buffer.from(r.u.split(',')[1],'base64'));console.log(id,r.w+'x'+r.h,'length '+r.len.toFixed(2)+' m',Math.round(fs.statSync(f).size/1024)+' KB');}
+  for(const s of [180,192,512]){const r=await ev(`shoot('desiro',0,{icon:${s},yaw:-33,pitch:9,d:19,t:[0,1.75,3.6]})`);fs.writeFileSync(path.join(root,'icons',`icon-${s}.png`),Buffer.from(r.u.split(',')[1],'base64'));}
+  await c('Browser.close');await sl(300);process.exit(0);})().catch(e=>{console.error(e);p.kill();process.exit(1);});
