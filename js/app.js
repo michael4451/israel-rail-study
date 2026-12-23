@@ -7,7 +7,7 @@ const NA='Not confirmed', or=(x,f)=>x==null?NA:f(x);
 const fmt={len:m=>us()?(m/.3048).toFixed(1)+' ft':m.toFixed(2).replace(/0$/,'')+' m',mass:t=>us()?n0(t*2204.62)+' lb':(+t.toFixed(1)).toLocaleString('en')+' t',power:k=>us()?n0(k*1.34102)+' hp':n0(k)+' kW',force:k=>us()?n0(k*224.809)+' lbf':n0(k)+' kN',speed:v=>us()?n0(v*.621371)+' mph':v+' km/h',vol:l=>us()?n0(l/3.78541)+' US gal':n0(l)+' L'};
 const main=$('main'), byId=id=>TRAINS.find(t=>t.id===id);
 const METRICS=[['Length',t=>t.len,fmt.len],['Width',t=>t.w,fmt.len],['Height',t=>t.h,fmt.len],['Empty weight',t=>t.m,fmt.mass],['Power',t=>t.kw,fmt.power],['Power for each tonne',t=>t.kw&&t.m?t.kw/t.m:null,v=>us()?(v*1.34102).toFixed(1)+' hp':v.toFixed(1)+' kW'],['Starting pull',t=>t.te,fmt.force],['Top speed',t=>t.v,fmt.speed],['Seats',t=>t.seats,v=>n0(v)],['Fuel tank',t=>t.fuel,fmt.vol]];
-const PIC={desiro:105.77,dd:99.82,viaggio:99.75,ic3:58.7,traxx:18.95,euro4000:23.07,euro3200:21.05,jt42bw:20.51,jt42cw:21.15,g12:14.05}; // metres covered by each picture, for drawing to scale
+const PIC={desiro:105.77,dd:99.82,viaggio:99.75,traxx:18.95,euro4000:23.07,euro3200:21.05}; // metres covered by each picture, for drawing to scale
 const pic=(t,extra='')=>`<img src="images/${t.id}.webp" alt="${extra}" style="--m:${PIC[t.id]}" loading="lazy">`;
 const GROUPS=['Trains and coaches','Locomotives'];
 
@@ -16,13 +16,13 @@ function home(){
   main.innerHTML=`<section class="hero"><svg class="hills" viewBox="0 0 1600 620" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="1290" cy="120" r="54" class="sun"/>
     <path class="h1" d="M0 330C120 270 230 300 340 262C470 214 560 280 690 246C830 208 930 262 1050 226C1190 184 1300 250 1420 220C1500 200 1560 226 1600 214V620H0Z"/><path class="h2" d="M0 420C150 330 270 392 420 346C600 292 720 384 900 336C1060 294 1180 372 1330 332C1440 304 1530 340 1600 322V620H0Z"/>
     <path class="h3" d="M0 500C170 424 330 486 520 440C700 398 860 474 1040 436C1230 396 1400 470 1600 420V620H0Z"/>${[[120,478],[205,466],[300,468],[610,434],[700,428],[1080,434],[1180,426],[1430,452],[1520,440]].map(([x,y])=>`<path class="cy" d="M${x} ${y}c-9-10-9-34 0-52c9 18 9 42 0 52z"/>`).join('')}</svg>
-    <div class="wrap"><h1>Know every train on Israel’s railway</h1><p>Ten trains and locomotives in 3D, painted as they run in Israel, with lessons on how they work.</p><div class="acts"><a class="btn" href="#/model/desiro">Explore the Desiro HC in 3D</a><a class="btn alt" href="#/science/steer">Start the first lesson</a></div></div>
+    <div class="wrap"><h1>Know the trains of Israel’s railway</h1><p>Six trains and locomotives in 3D, painted as they run in Israel, with lessons on how they work.</p><div class="acts"><a class="btn" href="#/model/desiro">Explore the Desiro HC in 3D</a><a class="btn alt" href="#/science/steer">Start the first lesson</a></div></div>
     <div class="bridge" aria-hidden="true"><img src="images/desiro.webp" alt=""><i></i></div></section>
   <section class="wrap"><div class="prog"><a href="#/science"><b>${done} of ${LESSONS.length}</b> lessons finished</a><a href="#/practice"><b>${due}</b> flashcards due</a><a href="#/practice"><b>${store.answered?Math.round(store.correct/store.answered*100)+'%':'No'}</b> ${store.answered?'of quiz answers right':'quizzes taken yet'}</a></div>
   ${GROUPS.map(g=>`<h2>${g} ${he(g==='Locomotives'?'קטרים':'רכבות וקרונות')}</h2><p>${g==='Locomotives'?'All drawn to one scale, about three times larger than the trains above.':'All drawn to one scale.'}</p><div class="lineup ${g==='Locomotives'?'loc':''}">${TRAINS.filter(t=>t.group===g).map(t=>`<a href="#/train/${t.id}"><span class="tn"><b>${t.name}</b>${he(t.he)}</span><span class="rail">${pic(t)}</span><span class="tr">${t.role}. ${t.status}.</span></a>`).join('')}</div>`).join('')}</section>`;
 }
 
-const REL={desiro:['stops','decks','climb'],dd:['decks','stops','spot'],viaggio:['brakes','decks','spot'],ic3:['diesel','brakes','steer'],traxx:['volts','climb','pull'],euro4000:['grip','diesel','pull'],euro3200:['pull','diesel','stops'],jt42bw:['diesel','pull','spot'],jt42cw:['grip','diesel','pull'],g12:['diesel','grip','signals']};
+const REL={desiro:['stops','decks','climb'],dd:['decks','stops','spot'],viaggio:['brakes','decks','spot'],traxx:['volts','climb','pull'],euro4000:['grip','diesel','pull'],euro3200:['pull','diesel','stops']};
 function train(id){
   const t=byId(id); if(!t) return missing(); const loco=isLoco(id), key=[['Top speed',or(t.v,fmt.speed)],t.kw?['Power',fmt.power(t.kw)]:['Motors','None'],['Length'+(t.lenNote?', '+t.lenNote:''),t.len?fmt.len(t.len):NA],t.seats?['Seats',t.seats]:t.m?['Weight',fmt.mass(t.m)]:['Axles',t.axle.split(' ')[0]]];
   main.innerHTML=`<section class="top"><div class="wrap"><h1>${t.name}</h1><p class="heb">${he(t.he)}, ${he(t.roleHe)}</p></div><div class="show ${loco?'one':''}"><div class="rail">${pic(t,`${t.name} seen from the side in its Israeli colours`)}</div></div>
@@ -32,7 +32,7 @@ function train(id){
   <div><h2>Specifications</h2><table><tbody>${[['Type',t.role],['Status',t.status],['Years',t.years],['Built by',t.maker],['Number built',t.built],['Axles',t.axle]].map(([k,v])=>`<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}${METRICS.filter(([k,f])=>f(t)!=null||(['Length','Empty weight'].includes(k))||(k==='Power'&&t.power==='none')).map(([k,f,g])=>`<tr><th scope="row">${k}${k==='Length'&&t.lenNote?', '+t.lenNote:''}</th><td>${k==='Power'&&t.kw==null?'None: needs a locomotive':or(f(t),g)}</td></tr>`).join('')}</tbody></table>
   <h2>In Israel</h2><table><tbody>${t.fleet.map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}. ${r[2]}</td></tr>`).join('')}</tbody></table></div></div>
   <h2>Worth knowing</h2><div class="cases">${t.notes.map(([k,v])=>`<article><h3>${k}</h3><p>${v}</p></article>`).join('')}</div>
-  <h2>Keep going</h2><div class="acts"><a class="btn alt" href="#/compare/${id}/${id==='traxx'?'jt42bw':'traxx'}">Compare it</a>${REL[id].map(r=>`<a class="btn alt" href="#/science/${r}">${LESSONS.find(l=>l.id===r).title}</a>`).join('')}</div></section>`;
+  <h2>Keep going</h2><div class="acts"><a class="btn alt" href="#/compare/${id}/${id==='traxx'?'euro4000':'traxx'}">Compare it</a>${REL[id].map(r=>`<a class="btn alt" href="#/science/${r}">${LESSONS.find(l=>l.id===r).title}</a>`).join('')}</div></section>`;
 }
 
 function science(){
@@ -51,7 +51,7 @@ function lesson(id){
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const toQ=q=>({q:q[0],a:q[1],o:shuffle(q.slice(1,5)),why:q[5]});
 const factQs=l=>l.flatMap(t=>t.facts.map(f=>({q:f[0],a:f[1],o:shuffle(f.slice(1,5)),why:`From the ${t.short} page.`})));
-const picQs=l=>l.map(t=>({q:'Which train is this?',img:t,a:t.name,o:shuffle([t.name,...shuffle(TRAINS.filter(x=>x!==t&&x.group===t.group)).slice(0,3).map(x=>x.name)]),why:t.parts.front}));
+const picQs=l=>l.map(t=>({q:'Which train is this?',img:t,a:t.name,o:shuffle([t.name,...[...shuffle(TRAINS.filter(x=>x!==t&&x.group===t.group)),...shuffle(TRAINS.filter(x=>x.group!==t.group))].slice(0,3).map(x=>x.name)]),why:t.parts.front}));
 const wordQs=()=>shuffle(GLOSSARY).map(([e,h])=>({q:`What is ${he(h)} in English?`,a:e,o:shuffle([e,...shuffle(GLOSSARY.filter(g=>g[0]!==e)).slice(0,3).map(g=>g[0])]),why:`${h} means ${e.toLowerCase()}.`}));
 function specQs(list){ // questions generated from the specification data
   const out=[];
@@ -97,13 +97,13 @@ function cards(){
 function practice(){
   const best=id=>store.best[id]!=null?`Best ${store.best[id]}%`:'Not tried yet', d=deck(), known=d.filter(c=>(store.cards[c.id]||{}).box>=3).length;
   main.innerHTML=`<section class="band"><div class="wrap"><h1>Practice</h1><p>Testing yourself fixes facts in memory better than rereading. Progress is saved on this device only.</p></div></section><section class="wrap"><div class="cols"><div><h2>Flashcards</h2><p>${d.filter(isDue).length} of ${d.length} cards are due, and ${known} are well learned. Cards you know come back after 1, 3, 7, 16 and then 35 days.</p><div class="acts"><a class="btn" href="#/cards">Study 15 cards</a></div></div>
-  <div><h2>General quizzes</h2><ul class="less">${[['spot','Recognise all ten from their colours'],['words','Ten railway words in Hebrew'],['science','Ten questions from the lessons'],['all','Ten questions from everything']].map(([k,s])=>`<li><a href="#/quiz/${k}"><b>${QUIZ[k]}</b><span>${s}</span><em>${best(k)}</em></a></li>`).join('')}</ul></div></div>
+  <div><h2>General quizzes</h2><ul class="less">${[['spot','Recognise all six from their colours'],['words','Ten railway words in Hebrew'],['science','Ten questions from the lessons'],['all','Ten questions from everything']].map(([k,s])=>`<li><a href="#/quiz/${k}"><b>${QUIZ[k]}</b><span>${s}</span><em>${best(k)}</em></a></li>`).join('')}</ul></div></div>
   <h2>Quizzes on one train</h2><ul class="less">${TRAINS.map(t=>`<li><a href="#/quiz/${t.id}"><b>${t.name}</b><span>${t.role}</span><em>${best(t.id)}</em></a></li>`).join('')}</ul><div class="acts"><button type="button" class="btn alt" id="reset">Clear my progress</button></div></section>`;
   $('reset').onclick=()=>{if(confirm('Clear all finished lessons, quiz scores and flashcard progress on this device?')){store.read={};store.cards={};store.best={};store.answered=store.correct=0;save();practice();}};
 }
 
 function compare(x,y){
-  const a=byId(x)||byId('traxx'), b=byId(y)||byId('jt42bw'), opt=v=>TRAINS.map(c=>`<option value="${c.id}"${c===v?' selected':''}>${c.name}</option>`).join(''), mx=Math.max(PIC[a.id],PIC[b.id]);
+  const a=byId(x)||byId('traxx'), b=byId(y)||byId('euro4000'), opt=v=>TRAINS.map(c=>`<option value="${c.id}"${c===v?' selected':''}>${c.name}</option>`).join(''), mx=Math.max(PIC[a.id],PIC[b.id]);
   main.innerHTML=`<section class="top"><div class="wrap"><h1>Compare two trains</h1><p>Drawn to the same scale.</p><div class="pick"><label class="sl" for="ca1"><span>First, in red below</span><select id="ca1">${opt(a)}</select></label><label class="sl" for="cb1"><span>Second, in blue below</span><select id="cb1">${opt(b)}</select></label></div></div><div class="show cmp" style="--mx:${mx}"><div class="rail">${pic(a,a.name)}</div><div class="rail">${pic(b,b.name)}</div></div></section>
   <section class="wrap"><h2>${a.short} and ${b.short} by the numbers</h2><div class="cmp-t">${METRICS.map(([k,f,g])=>{const A=f(a),B=f(b);if(A==null&&B==null)return '';const m=Math.max(A||0,B||0);return `<div><h3>${k}${k==='Length'&&(a.lenNote||b.lenNote)?' (coaches: one car)':''}</h3>${[a,b].map((c,i)=>{const v=f(c);return `<div class="bar ${i?'two':''}"><span>${c.short}</span><i><em style="width:${(v||0)/m*100}%"></em></i><b>${v==null?(['Power','Starting pull','Power for each tonne'].includes(k)&&c.power==='none'?'None':'–'):g(v)}</b></div>`;}).join('')}</div>`;}).join('')}</div><p class="note">A dash means no confirmed figure was found, or it does not apply. Diesel power is measured at the engine and electric power at the wheels.</p></section>`;
   const go=()=>{location.hash=`#/compare/${$('ca1').value}/${$('cb1').value}`;}; $('ca1').onchange=$('cb1').onchange=go;

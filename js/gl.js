@@ -133,7 +133,7 @@ class Viewer{
     list.forEach(x=>x.k.alpha>=1&&put(x,0));
     g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.depthMask(false);
     if(onG&&eye[1]>this.groundY){if(!this.gq){this.gq=new Geo().grid(1,1,(a,c)=>[(a-.5)*400,0,(c-.5)*400]);}g.uniform1i(u.mode,3);put({n:{geo:this.gq},m:M4.move(o[0],this.groundY,o[2]),k:{}},2);}
-    g.uniform1i(u.mode,0);list.filter(x=>x.k.alpha<1).forEach(x=>put(x,0));g.depthMask(true);g.disable(g.BLEND);g.bindVertexArray(null);
+    g.uniform1i(u.mode,0);const side=x=>{const v=x.n.geo.f,m=x.m;return (m[0]*v[0]+m[4]*v[1]+m[8]*v[2]+m[12])*Math.sign(eye[0]);};list.filter(x=>x.k.alpha<1).map(x=>[side(x),x]).sort((a,b)=>a[0]-b[0]).forEach(x=>put(x[1],0)); /* panes nearest the eye go last */g.depthMask(true);g.disable(g.BLEND);g.bindVertexArray(null);
   }
   pick(px,py){ // draw ids at screen size, read one pixel
     this.render();const g=this.g,u=this.u,W=Math.round(this.c.clientWidth),H=Math.round(this.c.clientHeight);if(!W||!H)return null;
