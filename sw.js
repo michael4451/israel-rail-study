@@ -1,6 +1,6 @@
 /* Offline cache. Raise VERSION whenever any file changes, so visitors get the update. */
-const VERSION='3', PREFIX='israel-rail-', CACHE=PREFIX+VERSION;
-const FILES=['./','index.html','style.css','manifest.webmanifest',...['data','lessons','labs','gl','paint','models','desiro','view3d','app'].map(f=>`js/${f}.js`),...['desiro','dd','viaggio','traxx','euro4000','euro3200'].map(f=>`images/${f}.webp`),...[180,192,512].map(n=>`icons/icon-${n}.png`)];
+const VERSION='4', PREFIX='israel-rail-', CACHE=PREFIX+VERSION;
+const FILES=['./','index.html','style.css','manifest.webmanifest',...['data','lessons','labs','gl','paint','models','desiro','ddeck','view3d','app'].map(f=>`js/${f}.js`),...['desiro','dd','viaggio','traxx','euro4000','euro3200'].map(f=>`images/${f}.webp`),...[180,192,512].map(n=>`icons/icon-${n}.png`)];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith(PREFIX)&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

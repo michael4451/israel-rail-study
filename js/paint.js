@@ -27,14 +27,6 @@ const C={white:'#eef1f3',blue:'#25419c',red:'#d62f27',dkred:'#7d1712',grey:'#8e9
 
 /* Each livery has side(p,L,part) and front(p). Windows and doors listed here also decide where glass and door leaves are built. */
 const LIVERY={
- dd:{
-  doors:{end:[[22.5,23.9]],mid:[[2.75,4.15],[22.65,24.05]]},door:{y:[1.22,3.2],c:'#c3c6c8'},
-  side(p,L,part){p.fill(C.red).r(0,4.12,L,4.8,C.grey).r(0,2.58,L,2.9,C.steel).r(0,.3,L,1.02,C.lgrey).r(0,.96,L,1.02,C.dkred);
-   const up=(a,n)=>{for(let i=0;i<n;i++)p.win(a+i*1.62,3.12,a+1.3+i*1.62,3.86,.12,.05,'#5d6469');},low=(a,n)=>{for(let i=0;i<n;i++)p.win(a+i*1.62,1.2,a+1.3+i*1.62,2.1,.1,.05,'#5d6469');};
-   if(part==='end'){p.grille(5.7,1.35,7.3,3.6,'#4a0f0c','#8a231c').grille(7.9,1.35,9.7,3.6,'#4a0f0c','#8a231c');up(11.1,6);low(11.1,6);p.win(1.9,2.35,2.45,3.15,.08).r(2.75,1.2,3.5,3.25,'#b7221c').line([[2.72,1.2],[2.72,3.28],[3.53,3.28],[3.53,1.2]],.03,C.dkred);p.win(20.95,1.95,21.9,2.8).win(24.7,1.95,25.9,2.8);p.logo(4.6,1.75,.9,C.white).text(p.no,10.4,1.7,.16,C.white);}
-   else{up(5.5,10);low(5.5,10);for(const z of [.8,25.0])p.win(z,1.95,z+1.05,2.8);p.logo(4.75,1.65,.62,C.white).logo(22.1,1.65,.62,C.white);}},
-  front(p){p.fill(C.red).r(-2,.3,2,1.35,C.lgrey);p.poly([[-1.5,4.8],[-1.5,4.1],[-1.0,3.95],[1.0,3.95],[1.5,4.1],[1.5,4.8]],C.grey);p.round(-1.12,1.75,1.12,3.92,.2,C.black);p.win(-1.02,2.36,1.02,3.4,.14,0);p.r(-.92,3.5,.92,3.78,'#22301a').text('בית שמש',0,3.64,.2,'#c6e23a');
-   for(const s of [-1,1])p.lamp(s*.78,2.02,.085).lamp(s*.54,2.02,.085).dot(s*.98,2.02,.05,'#e02a22');p.r(-.24,1.86,.24,2.2,'#dfe3e6').logo(0,2.03,.4,C.blue).text(p.no,.72,1.52,.17,C.yellow);}},
  viaggio:{
   doors:{end:[[22.1,23.3]],mid:[[2.6,3.8],[22.3,23.5]]},door:{y:[1.03,3.0],c:'#dfe4ea'},
   side(p,L,part){p.fill(C.vblue).r(0,.3,L,1.0,'#5b6570');const W=C.white;
